@@ -191,8 +191,18 @@ If your plugin does not need CSS, delete this file.
 	color: var(--text-normal);
 }
 
-.etymol-action-btn svg {
+.etymol-action-icon {
+	display: inline-flex;
 	flex-shrink: 0;
+}
+
+.etymol-action-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.etymol-source-note {
+	color: var(--text-muted);
 }
 
 /* ── Error state ── */
@@ -201,4 +211,180 @@ If your plugin does not need CSS, delete this file.
 	color: var(--text-error);
 	text-align: center;
 	padding: 2rem;
+}
+
+/* ── Consulta panel ── */
+
+.etymol-consulta.view-content {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+}
+
+.etymol-consulta-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 8px 8px 6px;
+}
+
+.etymol-consulta-tab {
+	padding: 2px 8px;
+	height: auto;
+	font-size: var(--font-ui-smaller);
+	box-shadow: none;
+}
+
+.etymol-consulta-tab.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.etymol-consulta-search {
+	display: flex;
+	gap: 6px;
+	padding: 0 8px 6px;
+}
+
+.etymol-consulta-search > input {
+	flex: 1;
+	min-width: 0;
+}
+
+.etymol-consulta-years {
+	display: flex;
+	gap: 4px;
+}
+
+.etymol-consulta-years input {
+	width: 4.5em;
+}
+
+.etymol-consulta-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 0 6px 4px;
+}
+
+.etymol-consulta-spacer {
+	flex: 1;
+}
+
+.etymol-consulta-button.is-disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.etymol-consulta-status {
+	padding: 0 8px 6px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.etymol-consulta .is-hidden {
+	display: none;
+}
+
+.etymol-consulta-body {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.etymol-consulta-page {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	overflow: auto;
+}
+
+.etymol-consulta-page webview {
+	width: 100%;
+	height: 100%;
+}
+
+.etymol-consulta-hint,
+.etymol-consulta-card {
+	padding: 16px 12px;
+	color: var(--text-muted);
+}
+
+.etymol-consulta-hint-title {
+	color: var(--text-normal);
+	font-weight: var(--font-semibold);
+}
+
+.etymol-consulta-spinner {
+	margin: 24px auto;
+}
+
+/* ── DAMER, drawn by the plugin ── */
+
+.etymol-consulta-native {
+	padding: 12px;
+	line-height: 1.5;
+	user-select: text;
+}
+
+.etymol-damer-entry + .etymol-damer-entry {
+	margin-top: 1.5em;
+}
+
+.etymol-damer-headword {
+	margin-bottom: 0.5em;
+	font-size: 1.25em;
+}
+
+.etymol-damer-group {
+	margin: 0.9em 0 0.3em;
+}
+
+.etymol-damer-sense {
+	display: flex;
+	gap: 0.5em;
+	margin: 0.35em 0;
+}
+
+.etymol-damer-depth-2 {
+	padding-left: 1em;
+}
+
+.etymol-damer-number {
+	flex: 0 0 auto;
+	min-width: 2em;
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+
+.etymol-damer-gloss {
+	font-style: italic;
+	color: var(--text-muted);
+}
+
+.etymol-damer-origin {
+	color: var(--text-muted);
+}
+
+.etymol-damer-link {
+	color: var(--text-accent);
+	cursor: pointer;
+}
+
+.etymol-damer-link:hover {
+	text-decoration: underline;
+}
+
+.etymol-damer-missing {
+	font-weight: var(--font-semibold);
+}
+
+.etymol-damer-credit {
+	margin-top: 2em;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
 }

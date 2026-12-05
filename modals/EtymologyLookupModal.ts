@@ -1,4 +1,4 @@
-import { App, Modal, Notice, setIcon } from "obsidian";
+import { App, Modal, Notice, setIcon, type IconName } from "obsidian";
 import {
 	SupportedLanguage,
 	Entry,
@@ -10,12 +10,15 @@ import { fetchSpanishEtymology } from "../fetchers/spanish";
 import { fetchFrenchEtymology } from "../fetchers/french";
 import { EtymologyCache } from "../util/cache";
 import { saveEtymologyToDictionary } from "../util/dictionaryUtils";
+import { sourceById, type SourceId } from "../consulta/sources";
+import { canShowSites } from "../consulta/webview";
 
 export class EtymologyLookupModal extends Modal {
 	private word: string;
 	private lang: SupportedLanguage;
 	private cache: EtymologyCache;
 	private settings: EtymologyPluginSettings;
+	private openConsulta: (word: string, source: SourceId) => void;
 
 	constructor(
 		app: App,
@@ -23,12 +26,14 @@ export class EtymologyLookupModal extends Modal {
 		lang: SupportedLanguage,
 		cache: EtymologyCache,
 		settings: EtymologyPluginSettings,
+		openConsulta: (word: string, source: SourceId) => void,
 	) {
 		super(app);
 		this.word = word;
 		this.lang = lang;
 		this.cache = cache;
 		this.settings = settings;
+		this.openConsulta = openConsulta;
 	}
 
 	async onOpen() {
@@ -111,10 +116,10 @@ export class EtymologyLookupModal extends Modal {
 			return;
 		}
 
-		const infoSpan = contentEl.createEl("span", { cls: "etymol-info" });
+		const infoSpan = contentEl.createSpan({ cls: "etymol-info" });
 		infoSpan.appendText("Results from ");
 		const linkEl = infoSpan.createEl("a");
-		linkEl.href = `${BASE_URL}/search?q=${searchTerm}`;
+		linkEl.href = `${BASE_URL}/search?q=${encodeURIComponent(searchTerm)}`;
 		linkEl.innerText = "Online Etymology Dictionary";
 
 		const listEl = contentEl.createEl("ul", { cls: "etymol-entries" });
@@ -155,8 +160,13 @@ export class EtymologyLookupModal extends Modal {
 				cls: "etymol-source-heading",
 			});
 
+			if (result.consulta) {
+				this.renderConsultaLink(result.consulta, searchTerm);
+				return;
+			}
+
 			const text = result.content ?? notFoundText;
-			contentEl.createEl("div", {
+			contentEl.createDiv({
 				text,
 				cls: "etymol-source-text",
 			});
@@ -174,65 +184,64 @@ export class EtymologyLookupModal extends Modal {
 		});
 	}
 
+	/** A dictionary that only opens in a browser view: offer to open the word in the Consulta panel. */
+	private renderConsultaLink(source: SourceId, word: string) {
+		const { contentEl } = this;
+		const label = sourceById(source)?.label ?? source.toUpperCase();
+		contentEl.createDiv({
+			cls: "etymol-source-text etymol-source-note",
+			text: canShowSites()
+				? `The RAE only lets browsers read the ${label}. Open the entry in the Consulta panel, where you can quote it.`
+				: `The RAE only lets browsers read the ${label}. Open the entry in your browser.`,
+		});
+		const actionsEl = contentEl.createDiv({ cls: "etymol-actions" });
+		this.addButton(
+			actionsEl,
+			"library",
+			canShowSites() ? `Open in ${label}` : "Open in browser",
+			() => {
+				this.openConsulta(word, source);
+				this.close();
+			},
+		);
+	}
+
+	private addButton(
+		container: HTMLElement,
+		icon: IconName,
+		label: string,
+		onClick: () => void,
+		extraCls = "",
+	): HTMLButtonElement {
+		const button = container.createEl("button", {
+			cls: `etymol-action-btn ${extraCls}`.trim(),
+		});
+		setIcon(button.createSpan({ cls: "etymol-action-icon" }), icon);
+		button.createSpan({ text: label });
+		button.addEventListener("click", (e) => {
+			e.stopPropagation();
+			onClick();
+		});
+		return button;
+	}
+
 	private addActionButtons(
 		container: HTMLElement,
 		text: string,
 		word: string,
 	) {
-		// Copy button
-		const copyBtn = container.createEl("button", {
-			cls: "etymol-action-btn",
-		});
-		copyBtn.createSvg("svg", {
-			attr: {
-				xmlns: "http://www.w3.org/2000/svg",
-				width: "14",
-				height: "14",
-				viewBox: "0 0 24 24",
-				fill: "none",
-				stroke: "currentColor",
-				"stroke-width": "2",
-				"stroke-linecap": "round",
-				"stroke-linejoin": "round",
-			},
-		});
-		copyBtn.appendText(" Copy");
-		const copySvg = copyBtn.querySelector("svg");
-		if (copySvg) {
-			copySvg.innerHTML =
-				'<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
-		}
-		copyBtn.addEventListener("click", (e) => {
-			e.stopPropagation();
-			navigator.clipboard.writeText(text);
-			new Notice("Copied!");
+		this.addButton(container, "copy", "Copy", () => {
+			navigator.clipboard.writeText(text).then(
+				() => {
+					new Notice("Copied!");
+				},
+				() => {
+					new Notice("Could not copy to the clipboard.");
+				},
+			);
 		});
 
-		// Insert at cursor button
-		const insertBtn = container.createEl("button", {
-			cls: "etymol-action-btn",
-		});
-		insertBtn.createSvg("svg", {
-			attr: {
-				xmlns: "http://www.w3.org/2000/svg",
-				width: "14",
-				height: "14",
-				viewBox: "0 0 24 24",
-				fill: "none",
-				stroke: "currentColor",
-				"stroke-width": "2",
-				"stroke-linecap": "round",
-				"stroke-linejoin": "round",
-			},
-		});
-		insertBtn.appendText(" Paste at cursor");
-		const insertSvg = insertBtn.querySelector("svg");
-		if (insertSvg) {
-			insertSvg.innerHTML =
-				'<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>';
-		}
-		insertBtn.addEventListener("click", (e) => {
-			e.stopPropagation();
+		this.addButton(container, "pen-line", "Paste at cursor", () => {
 			const editor = this.app.workspace.activeEditor?.editor;
 			if (editor) {
 				editor.replaceSelection(text);
@@ -245,38 +254,21 @@ export class EtymologyLookupModal extends Modal {
 
 		// Save to dictionary button (only shown if dictionary folder is configured)
 		if (this.settings.dictionaryFolder) {
-			const saveBtn = container.createEl("button", {
-				cls: "etymol-action-btn etymol-action-btn-save",
-			});
-			saveBtn.createSvg("svg", {
-				attr: {
-					xmlns: "http://www.w3.org/2000/svg",
-					width: "14",
-					height: "14",
-					viewBox: "0 0 24 24",
-					fill: "none",
-					stroke: "currentColor",
-					"stroke-width": "2",
-					"stroke-linecap": "round",
-					"stroke-linejoin": "round",
+			this.addButton(
+				container,
+				"book",
+				"Save to dictionary",
+				() => {
+					void saveEtymologyToDictionary(
+						this.app,
+						word,
+						text,
+						this.settings.dictionaryFolder,
+						this.settings.dictionaryProperty,
+					);
 				},
-			});
-			saveBtn.appendText(" Save to dictionary");
-			const saveSvg = saveBtn.querySelector("svg");
-			if (saveSvg) {
-				saveSvg.innerHTML =
-					'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>';
-			}
-			saveBtn.addEventListener("click", async (e) => {
-				e.stopPropagation();
-				await saveEtymologyToDictionary(
-					this.app,
-					word,
-					text,
-					this.settings.dictionaryFolder,
-					this.settings.dictionaryProperty,
-				);
-			});
+				"etymol-action-btn-save",
+			);
 		}
 	}
 

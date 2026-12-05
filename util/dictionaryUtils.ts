@@ -31,7 +31,7 @@ export async function saveEtymologyToDictionary(
 		return false;
 	}
 
-	await app.fileManager.processFrontMatter(matchingFile, (fm) => {
+	await app.fileManager.processFrontMatter(matchingFile, (fm: Record<string, unknown>) => {
 		fm[propertyName] = etymology;
 	});
 

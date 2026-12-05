@@ -1,73 +1,20 @@
-import { fetchPage, fetchPageArrayBuffer } from "./shared";
+import { fetchPageArrayBuffer } from "./shared";
 import { EtymologyResult } from "../types";
 import { cleanText } from "../util/cleanText";
 
 export async function fetchSpanishEtymology(
 	word: string,
 ): Promise<EtymologyResult[]> {
-	const [dpd, dle, deChile] = await Promise.all([
-		fetchDPD(word),
-		fetchDLE(word),
-		fetchDeChile(word),
-	]);
+	const deChile = await fetchDeChile(word);
 
+	// The RAE's sites answer any request that does not come from a browser with Cloudflare's
+	// browser check (HTTP 403), so the DPD and the DLE cannot be fetched here. They are read in
+	// the Consulta panel, a browser view, and the results offer to open the word there.
 	return [
-		{ source: "DPD (RAE)", content: dpd },
-		{ source: "DLE (RAE)", content: dle },
+		{ source: "DPD (RAE)", content: null, consulta: "dpd" },
+		{ source: "DLE (RAE)", content: null, consulta: "dle" },
 		{ source: "Diccionario Etimológico de Chile", content: deChile },
 	];
-}
-
-async function fetchDPD(word: string): Promise<string | null> {
-	try {
-		const url = `https://www.rae.es/dpd/${encodeURIComponent(word)}`;
-		const doc = await fetchPage(url, "es");
-
-		const sections = Array.from(doc.querySelectorAll("section"));
-		for (const section of sections) {
-			const header = section.querySelector("h2");
-			if (
-				header &&
-				header.textContent?.trim().toLowerCase() === "etimología"
-			) {
-				const text = section.textContent
-					?.replace(/^etimología\s*/i, "")
-					.trim();
-				if (text) return text;
-			}
-		}
-
-		const firstSenseP = doc.querySelector("p[data-heading='sense']");
-		if (firstSenseP) {
-			const text = firstSenseP.textContent?.trim();
-			if (text) return text;
-		}
-
-		return null;
-	} catch (error) {
-		console.error("Error fetching Spanish etymology from DPD:", error);
-		return null;
-	}
-}
-
-async function fetchDLE(word: string): Promise<string | null> {
-	try {
-		const url = `https://dle.rae.es/${encodeURIComponent(word)}`;
-		const doc = await fetchPage(url, "es");
-
-		const section = doc.querySelector("section.c-section");
-		if (section) {
-			const etimDiv = section.querySelector("div.n2.c-text-intro");
-			if (etimDiv) {
-				return etimDiv.textContent?.trim() || null;
-			}
-		}
-
-		return null;
-	} catch (error) {
-		console.error("Error fetching Spanish etymology from DLE:", error);
-		return null;
-	}
 }
 
 async function fetchDeChile(word: string): Promise<string | null> {

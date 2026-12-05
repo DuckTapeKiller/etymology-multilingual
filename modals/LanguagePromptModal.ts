@@ -22,11 +22,13 @@ export class LanguagePromptModal extends Modal {
 		const iconEl = contentEl.createDiv({ cls: "etymol-modal-icon" });
 		setIcon(iconEl, "bird");
 
-		contentEl.createEl("h2", { text: "Select Language" });
-		contentEl.createEl("p", {
-			text: "Search etymology / Buscar etimología / Rechercher l'étymologie",
-			cls: "etymol-language-subtitle",
-		});
+		contentEl.createEl("h2", { text: "Select language" });
+		const subtitle = contentEl.createEl("p", { cls: "etymol-language-subtitle" });
+		subtitle.createSpan({ text: "Search etymology" });
+		subtitle.appendText(" / ");
+		subtitle.createSpan({ text: "Buscar etimología" });
+		subtitle.appendText(" / ");
+		subtitle.createSpan({ text: "Rechercher l'étymologie" });
 
 		const buttonContainer = contentEl.createDiv({
 			cls: "etymol-button-container",
@@ -53,11 +55,11 @@ export class LanguagePromptModal extends Modal {
 		});
 
 		// Focus first button for keyboard accessibility
-		setTimeout(() => buttons[0]?.focus(), 50);
+		window.setTimeout(() => buttons[0]?.focus(), 50);
 
 		// Keyboard shortcuts: 1, 2, 3 for language selection
 		this.modalEl.addEventListener("keydown", (e: KeyboardEvent) => {
-			const index = parseInt(e.key) - 1;
+			const index = parseInt(e.key, 10) - 1;
 			if (index >= 0 && index < languages.length) {
 				e.preventDefault();
 				this.onSubmit(languages[index]);

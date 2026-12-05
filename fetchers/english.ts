@@ -16,10 +16,10 @@ export async function fetchEnglishEtymology(
 		'a[href^="/word/"]:not(.crossreference):not(.link)',
 	)
 		.slice(0, MAX_RESULTS)
-		.map(async (_i, el) => {
+		.map(async (_i, el): Promise<Entry> => {
 			const $el = $(el);
 			const entryTerm = $el.find("span").first().text();
-			const path = $el.attr("href") as string;
+			const path = $el.attr("href") ?? "";
 
 			try {
 				const termHtml = await fetchHtmlText(BASE_URL + path, "en");
@@ -37,7 +37,7 @@ export async function fetchEnglishEtymology(
 					def: def || "Definition unavailable",
 					path,
 					id,
-				} as Entry;
+				};
 			} catch {
 				const id = path.split("/").pop() || "";
 				return {
@@ -45,7 +45,7 @@ export async function fetchEnglishEtymology(
 					def: "Definition unavailable",
 					path,
 					id,
-				} as Entry;
+				};
 			}
 		})
 		.get();

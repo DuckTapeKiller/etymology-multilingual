@@ -1,3 +1,5 @@
+import type { SourceId } from "./consulta/sources";
+
 export type SupportedLanguage = "en" | "es" | "fr";
 
 export interface Entry {
@@ -10,6 +12,8 @@ export interface Entry {
 export interface EtymologyResult {
 	source: string;
 	content: string | null;
+	/** A dictionary read in the Consulta panel instead: the result offers to open the word there. */
+	consulta?: SourceId;
 }
 
 export interface EtymologyPluginSettings {
@@ -17,6 +21,8 @@ export interface EtymologyPluginSettings {
 	dictionaryFolder: string;
 	dictionaryProperty: string;
 	cacheDurationMinutes: number;
+	/** The source the Consulta panel opens on, and the editor menu looks words up in. */
+	consultaSource: SourceId;
 }
 
 export const DEFAULT_SETTINGS: EtymologyPluginSettings = {
@@ -24,6 +30,7 @@ export const DEFAULT_SETTINGS: EtymologyPluginSettings = {
 	dictionaryFolder: "",
 	dictionaryProperty: "Etimología",
 	cacheDurationMinutes: 30,
+	consultaSource: "dle",
 };
 
 export const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {

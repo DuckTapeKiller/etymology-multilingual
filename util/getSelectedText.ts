@@ -8,6 +8,6 @@ export function getSelectedText(app: App): string {
 			return selection.trim();
 		}
 	}
-	const selection = document.getSelection()?.toString();
+	const selection = activeDocument.getSelection()?.toString();
 	return (selection && selection.trim()) || "";
 }
